@@ -15,7 +15,6 @@ summarize all by species and plot
 **CURRENT QUESTIONS: **
 its go time!!
 
-
 ```{r libararies, include = FALSE}
 #general (from photosynthesis project, some might be unused)
 library(lubridate)
@@ -84,6 +83,37 @@ grouped_post_data <- post_data |>
 
 ```
 
+```{r reproduceable functions?, include = TRUE}
+
+##GOAL: to make the code from below easy-to-use functions so others can use them!
+##!! these functions are assuming that data is named/handled/unit-ed in the same way as ours
+##aka that data has columns Plot, Species, ions as [name]_[mean/sd] format (eg Br_mean)
+
+
+
+stacked_bar <- function(data) {
+  data |> 
+    pivot_longer(
+      cols = -c(Plot, Species),
+      names_to = c("Analyte", ".value"),
+      names_pattern = "^([A-Za-z0-9]+)_(mean|sd)$") |> 
+    filter(!is.na(Analyte)) |>  #this cleans the data bc it accidentally makes dupes
+    ggplot(aes(x = Species, y = mean, fill = Analyte)) + 
+      geom_col(position = "stack") + 
+      facet_wrap(~Plot) + 
+      scale_fill_brewer(palette = "Set1") +
+      labs(
+        title = "Cumulative analyte concentrations",
+        x = "Species", y = "Mean concentration (mg/kg dw)", 
+        fill = "Analyte") +
+      theme_bw()
+  }
+
+stacked_bar(grouped_pre_data) #example call
+
+
+
+```
 *Pre-Campaign Iso*
 
 ```{r summarize ions pre: box plot, echo=FALSE}
@@ -404,6 +434,16 @@ ggplot(pre_post_iso_diff, aes(x = Species, y = SO4_mean_pChange, fill = Species)
 *Carbon/Nitrogen*
 #C, N work
 ```{r carbon nitrogen, echo = FALSE}
+
+## change titles to may / july instead of pre-post 
+## could also add in 2024 to the may group (green leafs)
+  ## put them side by sides
+
+## ADD MY SUPER SIMPLE BOX PLOT CODE TO TEH MARKDOWN THAT EXISTS IN GITHUB SANDBOX
+
+
+
+
 
 #dC13 notes: 
   #rubisco prefers to fix C12 from atmosphere
